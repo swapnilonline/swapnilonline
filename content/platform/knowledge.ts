@@ -1,0 +1,21 @@
+import { ADDITIONAL, PACKAGES, type Package } from "./packages";
+import { SERVICES, type Service } from "./services";
+import { FAQS, INDUSTRIES, METHOD } from "./site-copy";
+
+/** Approved facts for the assistant. Built from the same source as the website so they can't disagree. */
+export function defaultKnowledge(packages: Package[] = PACKAGES, services: Pick<Service, "slug" | "title" | "summary" | "content">[] = SERVICES): { key: string; title: string; body: string; source: string; href: string | null }[] {
+  const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+  return [
+    { key: "founder", title: "Who is Swapnil Shiwalay?", body: "Swapnil Shiwalay is a Digital Business Strategist and AI Growth Consultant based in Mumbai, and the founder of Shiwalay Digital Pvt. Ltd. Swapnil started working on the web in 2002 in Pune, has more than 20 years of experience and has delivered over 2,500 websites.", source: "profile", href: "/about" },
+    { key: "method", title: "How does Swapnil work? What is the process?", body: `The work has five stages. ${METHOD.map((m, i) => `${i + 1}. ${m.name}: ${m.body}`).join(" ")}`, source: "profile", href: "/about" },
+    ...services.map((s) => ({ key: `service:${s.slug}`, title: `${s.title}: what it includes`, body: `${s.summary} It includes: ${s.content.deliverables.map((d) => d.title.toLowerCase()).join(", ")}. Timeline: ${s.content.timeline} Investment: ${s.content.investment}`, source: "service", href: `/solutions/${s.slug}` })),
+    ...packages.filter((p) => p.kind !== "consultation").map((p) => ({ key: `price:${p.slug}`, title: `Price and cost of the ${p.name} ${p.kind === "care" ? "website care" : "consulting"} plan`, body: `${p.name} starts at ${rupees(p.price)} a month${p.setup_fee ? `, with a one-time setup fee of ${rupees(p.setup_fee)}` : ""}. It includes: ${p.includes.join("; ")}. Limits: ${p.limits.join("; ")}. Extra: ${p.excludes.join(", ")}.`, source: "pricing", href: "/pricing" })),
+    { key: "pricing:summary", title: "Pricing summary: how much does it cost?", body: `Consulting plans start at ${packages.filter((p) => p.kind === "retainer").map((p) => `${rupees(p.price)} a month for ${p.name}`).join(", ")}. Website care plans are ${packages.filter((p) => p.kind === "care").map((p) => `${rupees(p.price)} for ${p.name.replace(" care", "")}`).join(", ")} a month. GST, advertising budgets, third-party software and API charges are additional. Discounts can only be agreed with Swapnil directly.`, source: "pricing", href: "/pricing" },
+    { key: "booking", title: "How do I book a call or consultation?", body: "You can book a free 20-minute discovery call, a paid 60-minute Digital Strategy Consultation, or request a corporate consultation on the booking page. Times are shown in India time and in your own time zone.", source: "booking", href: "/book" },
+    { key: "diagnostics", title: "Free tools: assessment, website audit, calculator", body: "There are four free tools. The Digital Business Health Assessment takes about four minutes and gives a score with priorities. The free website audit checks speed, mobile, accessibility and page basics. The business opportunity calculator works out what a change in conversion rate could mean. The AI readiness assessment takes about two minutes.", source: "tools", href: "/free-tools" },
+    { key: "additional", title: "Other services: training, workshops, audits", body: ADDITIONAL.map((a) => `${a.title}: ${a.body}`).join(" "), source: "service", href: "/solutions" },
+    ...INDUSTRIES.map((i) => ({ key: `industry:${i.slug}`, title: `Do you work with ${i.name.toLowerCase()}?`, body: `Yes. ${i.intro} Typical work: ${i.work.map((w) => w.title.toLowerCase()).join(", ")}.`, source: "industry", href: `/industries/${i.slug}` })),
+    ...FAQS.map((f, i) => ({ key: `faq:${i + 1}`, title: f.q, body: f.a, source: "faq", href: "/pricing" })),
+    { key: "privacy", title: "How is my data used? Privacy", body: "Information you share is used to reply to you and prepare what you asked for. Marketing messages need your separate consent, and every one has an unsubscribe link. You can ask for a copy or deletion of your data on the privacy page.", source: "policy", href: "/privacy" },
+  ];
+}

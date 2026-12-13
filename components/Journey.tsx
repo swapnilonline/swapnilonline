@@ -22,7 +22,7 @@ export default function Journey({
           >
             <span
               className={`font-display text-[30px] font-extrabold leading-none ${
-                here ? "text-accent" : "text-ink-soft/70"
+                here ? "text-accent" : "text-ink-soft"
               }`}
             >
               {String(s.n).padStart(2, "0")}

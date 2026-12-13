@@ -1,0 +1,10 @@
+{
+  "note": "Local development only. These accounts exist in the embedded database and nowhere else. They are never created when DATABASE_URL is set.",
+  "accounts": [
+    { "email": "owner@example.test", "name": "Swapnil (local)", "role": "owner", "password": "local-owner-2026" },
+    { "email": "sales@example.test", "name": "Sales (local)", "role": "sales", "password": "local-sales-2026" },
+    { "email": "editor@example.test", "name": "Editor (local)", "role": "editor", "password": "local-editor-2026" },
+    { "email": "client-a@example.test", "name": "Client A (local)", "role": "client", "password": "local-client-a-2026" },
+    { "email": "client-b@example.test", "name": "Client B (local)", "role": "client", "password": "local-client-b-2026" }
+  ]
+}

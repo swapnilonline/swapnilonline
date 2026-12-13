@@ -1,0 +1,33 @@
+import Link from "next/link";
+import { cn } from "@/lib/cn";
+import { QUALIFICATION, label } from "@/lib/options";
+
+export function Head({ title, sub, children, back }: { title: string; sub?: React.ReactNode; children?: React.ReactNode; back?: [string, string] }) {
+  return <div className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4"><div className="min-w-0">{back && <Link href={back[0]} className="text-[14.5px] text-ink-soft underline-offset-4 hover:underline">{back[1]}</Link>}<h1 className="text-[27px] [overflow-wrap:anywhere]">{title}</h1>{sub && <div className="mt-1 text-ink-soft">{sub}</div>}</div>{children && <div className="flex flex-wrap items-center gap-2">{children}</div>}</div>;
+}
+export const Panel = ({ title, action, children, className, id }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string; id?: string }) => <section id={id} className={cn("min-w-0 scroll-mt-20 rounded-lg border border-line bg-surface p-5", className)}>{title && <div className="mb-4 flex items-center justify-between gap-4"><h2 className="text-[17.5px] tracking-normal">{title}</h2>{action}</div>}{children}</section>;
+export const Empty = ({ children }: { children: React.ReactNode }) => <p className="rounded-md bg-surface-2/60 px-4 py-6 text-center text-ink-soft">{children}</p>;
+
+const TONES = { good: "bg-teal-soft text-teal-text", hot: "bg-danger-soft text-danger", warn: "bg-warn-soft text-warn", info: "bg-accent-soft text-accent-text", plain: "bg-surface-2 text-body" };
+export type Tone = keyof typeof TONES;
+const STATUS: Record<string, Tone> = { high_priority: "hot", qualified: "good", nurture: "info", educational: "plain", won: "good", lost: "plain", new: "info", confirmed: "good", completed: "good", requested: "warn", pending_payment: "warn", cancelled: "plain", no_show: "hot", draft: "plain", approved: "info", sent: "info", viewed: "warn", negotiation: "warn", accepted: "good", declined: "hot", expired: "plain", active: "good", onboarding: "info", paused: "warn", churned: "plain", paid: "good", void: "plain", created: "warn", failed: "hot", refunded: "plain", queued: "info", awaiting_approval: "warn", running: "info", done: "good", skipped: "plain", simulated: "warn", delivered: "good", opened: "good", bounced: "hot", complained: "hot", suppressed: "plain", received: "info", open: "warn", waiting: "info", resolved: "good", published: "good", connected: "good", configured_off: "warn", not_connected: "plain", planned: "plain", on_hold: "warn", invited: "info", disabled: "plain", identity_verified: "warn", rejected: "hot", not_submitted: "plain", pending: "warn" };
+export const Tag = ({ s, children }: { s: string; children?: React.ReactNode }) => <span className={cn("inline-flex h-fit whitespace-nowrap rounded px-2 py-0.5 text-[13px] font-semibold", TONES[STATUS[s] ?? "plain"])}>{children ?? (label(QUALIFICATION, s) === s ? (s[0]?.toUpperCase() + s.slice(1)).replace(/_/g, " ") : label(QUALIFICATION, s))}</span>;
+/** Marks invented rows so nobody mistakes them for real business. */
+export const Sample = ({ on }: { on: boolean }) => (on ? <span className="ml-2 inline-flex rounded border border-dashed border-warn px-1.5 text-[12px] font-semibold text-warn">Sample</span> : null);
+
+export function Table({ head, children, caption, min = 720 }: { head: (string | { t: string; right?: boolean })[]; children: React.ReactNode; caption: string; min?: number }) {
+  return <div className="overflow-x-auto rounded-lg border border-line bg-surface" role="region" aria-label={caption} tabIndex={0}><table className="stack w-full text-left text-[15px]" style={{ "--min": `${min}px`, ...Object.fromEntries(head.map((h, i) => [`--h${i + 1}`, JSON.stringify(typeof h === "string" ? h : h.t)])) } as React.CSSProperties}><caption className="sr-only">{caption}</caption><thead><tr className="border-b border-line text-[13.5px] text-ink-soft">{head.map((h, i) => { const o = typeof h === "string" ? { t: h, right: false } : h; return <th key={i} scope="col" className={cn("px-4 py-2.5 font-medium", o.right && "text-right")}>{o.t || <span className="sr-only">Actions</span>}</th>; })}</tr></thead><tbody className="[&>tr:last-child]:border-0 [&>tr]:border-b [&>tr]:border-line">{children}</tbody></table></div>;
+}
+export const Td = ({ children, right, className, ...p }: React.ComponentProps<"td"> & { right?: boolean }) => <td className={cn("px-4 py-3 align-top", right && "text-right tabular-nums", className)} {...p}>{children}</td>;
+export const Facts = ({ items, cols }: { items: [string, React.ReactNode][]; cols?: string }) => <dl className={cn("grid gap-x-6 gap-y-3.5", cols ?? "sm:grid-cols-2")}>{items.filter(([, v]) => v !== null && v !== undefined && v !== "" && v !== false).map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-[13.5px] text-ink-soft">{k}</dt><dd className="text-ink [overflow-wrap:anywhere]">{v}</dd></div>)}</dl>;
+
+/** Filter links that keep the rest of the address as it is. */
+export function Tabs({ base, param, current, items, keep = {} }: { base: string; param: string; current: string; items: [string, string, number?][]; keep?: Record<string, string | undefined> }) {
+  const url = (v: string) => { const q = new URLSearchParams(Object.entries({ ...keep, [param]: v }).filter(([, x]) => x) as [string, string][]); return q.size ? `${base}?${q}` : base; };
+  return <nav aria-label="Filter" className="mb-4 flex flex-wrap gap-1">{items.map(([v, l, n]) => <Link key={v} href={url(v)} aria-current={v === current ? "true" : undefined} className={cn("rounded-md px-3 py-1.5 text-[15px] no-underline", v === current ? "bg-ink font-semibold text-ground" : "text-body hover:bg-surface-2")}>{l}{n !== undefined && <span className={cn("ml-1.5 font-normal", v === current ? "" : "text-ink-soft")}>{n}</span>}</Link>)}</nav>;
+}
+export function Pager({ base, page, total, size, keep = {} }: { base: string; page: number; total: number; size: number; keep?: Record<string, string | undefined> }) {
+  const last = Math.max(1, Math.ceil(total / size)), url = (p: number) => `${base}?${new URLSearchParams({ ...(Object.fromEntries(Object.entries(keep).filter(([, v]) => v)) as Record<string, string>), page: String(p) })}`;
+  return last === 1 ? null : <nav aria-label="Pages" className="mt-4 flex items-center justify-between text-[15px]"><span>Page {page} of {last}</span><span className="flex gap-4">{page > 1 && <Link className="tlink" href={url(page - 1)}>Newer</Link>}{page < last && <Link className="tlink" href={url(page + 1)}>Older</Link>}</span></nav>;
+}
+export const q1 = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";

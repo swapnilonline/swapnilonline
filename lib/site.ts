@@ -1,11 +1,16 @@
+/** Absolute origin for links in emails, PDFs and payment callbacks. */
+export function baseUrl(): string {
+  return (process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "production" ? "https://www.swapnilonline.com" : "http://localhost:3000")).replace(/\/$/, "");
+}
+
 export const site = {
   name: "Swapnil Shiwalay",
   domain: "swapnilonline.com",
   url: "https://www.swapnilonline.com",
-  title: "A 6-Figure Recurring Income, From Home, Without a Job",
+  title: "Digital Business Strategist & AI Growth Consultant",
   description:
-    "Turn a skill people already ask you for into a business that pays you every month. From home. No job. Check if you are ready in 3 minutes. If you are, you get the full plan and a free call with Swapnil, who has done this for 20 years.",
-  role: "Digital Business Consultant",
+    "Swapnil Shiwalay helps established Indian businesses attract the right customers, find missed opportunities and build marketing, sales and AI systems that support measurable growth. Based in Mumbai.",
+  role: "Digital Business Strategist & AI Growth Consultant",
   years: "20 years working from home",
   websites: "2,500+ websites developed",
   program: "The 90-Day Digital Business Setup Challenge",

@@ -45,3 +45,11 @@ next-env.d.ts
 
 # local working files (voice/video sources), never for the site
 video/
+
+# embedded development database and uploads
+/.data/
+/test-results/
+/playwright-report/
+
+# unconfirmed drafts and internal targets, loaded into the database by db:migrate
+/db/private/

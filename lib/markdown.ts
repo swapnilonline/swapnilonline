@@ -14,6 +14,7 @@ function inline(s: string) {
   out = out.replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, "$1<em>$2</em>");
   out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
   out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text, href) => {
+    if (!/^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i.test(href)) return text; // no javascript: or data: links
     const external = /^https?:\/\//.test(href) && !href.includes("swapnilonline.com");
     return `<a href="${href}"${external ? ' target="_blank" rel="noreferrer"' : ""}>${text}</a>`;
   });

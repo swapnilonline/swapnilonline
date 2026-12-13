@@ -1,14 +1,29 @@
 # swapnilonline.com
 
-> Swapnil Shiwalay, Digital Business Consultant, Mumbai. Helps people turn a skill they already have into a work-from-home digital business (digital services, digital consulting or digital products) that pays a recurring income, without a job. 20 years running a business from home, 2,500+ websites built, teaches social media advertising at Mithibai College. Rated 4.4 on Trustpilot.
-
-Start here: the free Fit Score at https://www.swapnilonline.com/fit scores readiness across seven stages (Discover, Design, Package, Build, Launch, Systemize, Scale) using the framework ONE PERSON → ONE PROBLEM → ONE PRODUCT → ONE PROMISE. Qualified people get a free 30-minute call.
+> Swapnil Shiwalay is a Digital Business Strategist and AI Growth Consultant in Mumbai, India, and the founder of Shiwalay Digital Pvt. Ltd. Swapnil started working on the web in Pune in 2002 and has delivered more than 2,500 websites. The company helps established Indian businesses connect strategy, websites, marketing, sales follow-up, CRM and practical AI.
 
 ## Core pages
-- [Home](https://www.swapnilonline.com/): a 6-figure recurring income, from home, without a job
-- [About Swapnil Shiwalay](https://www.swapnilonline.com/about): bio, beliefs, teaching, Trustpilot reviews
-- [Fit Score](https://www.swapnilonline.com/fit): 11 questions, 3 minutes, a score out of 14 and the one stage to fix first
-- [Blog](https://www.swapnilonline.com/blog): guides on building a business from home, stage by stage
+- [Home](https://www.swapnilonline.com/)
+- [About Swapnil Shiwalay](https://www.swapnilonline.com/about)
+- [Solutions](https://www.swapnilonline.com/solutions): digital business consulting, websites, e-commerce, lead generation, AI and automation, business intelligence, website care
+- [Industries](https://www.swapnilonline.com/industries): manufacturing, healthcare and wellness, professional services
+- [Pricing](https://www.swapnilonline.com/pricing): monthly plans from ₹25,000 plus setup, website care from ₹2,500 a month, GST and third-party costs extra
+- [Book a consultation](https://www.swapnilonline.com/book): free 20-minute discovery call or a paid 60-minute strategy consultation
+
+## Free tools
+- [Digital Business Health Assessment](https://www.swapnilonline.com/assessment): 26 questions, score out of 100, 90-day plan
+- [Free website audit](https://www.swapnilonline.com/website-audit)
+- [Revenue leakage calculator](https://www.swapnilonline.com/revenue-calculator): hypothetical arithmetic on the visitor's own figures
+- [AI readiness assessment](https://www.swapnilonline.com/ai-readiness)
+
+## Insights for business owners
+- [Why your website gets visitors but no enquiries](https://www.swapnilonline.com/insights/why-website-gets-visitors-but-no-enquiries)
+- [How manufacturing companies can generate B2B leads](https://www.swapnilonline.com/insights/manufacturing-b2b-leads)
+- [How AI can improve sales follow-ups](https://www.swapnilonline.com/insights/ai-improve-sales-follow-ups)
+- [How to calculate digital marketing ROI](https://www.swapnilonline.com/insights/calculate-digital-marketing-roi)
+- [A digital transformation roadmap for SMEs](https://www.swapnilonline.com/insights/digital-transformation-roadmap-smes)
+
+# Earlier writing for solopreneurs
 
 ## Work from home, online business, freedom business, work from anywhere
 - [How to start a work from home business in India that pays every month](https://www.swapnilonline.com/blog/work-from-home-business-india)

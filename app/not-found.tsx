@@ -1,25 +1,4 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-
 export default function NotFound() {
-  return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-5 py-24">
-      <p className="eyebrow">Page not found</p>
-      <h1 className="max-w-[18ch] text-[40px] font-extrabold sm:text-[52px]">
-        That page moved, or never existed.
-      </h1>
-      <p className="measure text-[19px] text-ink-soft">
-        The site was rebuilt around one thing: helping you launch a business from home. Start
-        with the Fit Score, or go to the program.
-      </p>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Link href="/fit" className="btn btn-primary">
-          Get your Fit Score <ArrowRight size={18} aria-hidden="true" />
-        </Link>
-        <Link href="/program" className="btn btn-ghost">
-          See the program
-        </Link>
-      </div>
-    </div>
-  );
+  return <main className="wrap flex min-h-[70vh] flex-col justify-center py-24"><h1 className="display-lg max-w-[18ch]">We can&rsquo;t find that page.</h1><p className="lede mt-5 max-w-[52ch]">It may have moved, or the link may have expired. One of these might be what you were looking for.</p><p className="mt-8 flex flex-wrap gap-3"><Link href="/" className="btn btn-primary">Go to the home page</Link><Link href="/solutions" className="btn btn-ghost">Solutions</Link><Link href="/insights" className="btn btn-ghost">Insights</Link><Link href="/contact" className="btn btn-ghost">Contact</Link></p></main>;
 }

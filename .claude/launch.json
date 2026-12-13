@@ -1,11 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    {
-      "name": "dev",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
-      "port": 3000
-    }
+    { "name": "dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 },
+    { "name": "production-build", "runtimeExecutable": "env", "runtimeArgs": ["LOCAL_DB=1", "npm", "run", "start", "--", "-p", "3101"], "port": 3101, "autoPort": false }
   ]
 }

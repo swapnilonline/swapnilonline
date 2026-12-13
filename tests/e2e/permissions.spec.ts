@@ -1,0 +1,10 @@
+import { expect, test, type Page } from "@playwright/test";
+import { stateFile, ready } from "./helpers";
+/** The page streams a loading screen first, so a refused page can still answer 200. What counts: the response holds no records, and the visitor ends up elsewhere. */
+const refused = async (page: Page, path: string) => {
+  const raw = await (await page.request.get(path)).text(); expect(raw, `${path} sent private data`).not.toMatch(/sample\.test|Example (Pumps|Castings|Packaging)|SD-20\d\d-/);
+  await page.goto(path); await expect(page, `${path} should be refused`).not.toHaveURL((u) => u.pathname === path.split("?")[0]); await ready(page);
+};
+test("signed-out visitors are sent to sign in", async ({ page, request }) => { for (const p of ["/admin", "/admin/leads", "/admin/settings/site", "/portal", "/portal/invoices"]) { await page.goto(p); expect(page.url(), p).toContain("/login"); } expect((await request.get("/api/admin/leads.csv", { maxRedirects: 0 })).ok()).toBe(false); });
+test.describe("sales", () => { test.use({ storageState: stateFile("sales") }); test("sees leads, not billing, content or settings", async ({ page }) => { await page.goto("/admin/leads"); await expect(page.locator("main h1")).toHaveText("Leads"); for (const p of ["/admin/payments", "/admin/subscriptions", "/admin/content/articles", "/admin/media", "/admin/settings/team", "/admin/settings/privacy", "/admin/settings/site"]) await refused(page, p); await expect(page.getByRole("navigation").first()).not.toContainText("Payments"); }); });
+test.describe("editor", () => { test.use({ storageState: stateFile("editor") }); test("sees content, not people or money", async ({ page, request }) => { await page.goto("/admin"); await expect(page).toHaveURL(/\/admin\/content/); for (const p of ["/admin/leads", "/admin/pipeline", "/admin/customers", "/admin/payments", "/admin/automation", "/admin/analytics", "/admin/settings/team"]) await refused(page, p); expect((await request.get("/api/admin/leads.csv", { maxRedirects: 0 })).ok()).toBe(false); }); });

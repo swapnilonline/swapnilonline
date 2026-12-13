@@ -1,35 +1,67 @@
 @import "tailwindcss";
 
 /*
-  swapnilonline.com — design tokens
-  Single dark theme, sampled from the studio portrait so the photo and the
-  page share one backdrop.
+  swapnilonline.com design tokens.
 
-  ground   #050506  the portrait's edges: near-black, a touch cool
-  surface  #111213  the tone behind the head; cards and inputs
-  ink      warm off-white; every text colour derives from it
-  accent   marigold, from the @swapnilonline avatar. Buttons, links, focus.
-  panel    charcoal for the closing blocks, with a marigold eyebrow
-  money    soft amber for prices
+  Light pages on warm white, with navy bands for emphasis. Blue is kept for the main action,
+  teal for progress and positive values, gold for small editorial details only.
+  Add the `on-dark` class to a section and every token below switches with it.
 */
 :root {
-  --ground: #050506;
-  --surface: #111213;
-  --surface-2: #1a1b1d;
-  --ink: #f2f1ee;
-  --ink-soft: #a6a6a3;
-  --line: #27282b;
-  --accent: #f5c12e;
-  --accent-strong: #ffd257;
-  --accent-ink: #0b0b0c;
-  --accent-soft: #2a2414;
-  --mark: #f5c12e;
-  --mark-soft: #2a2414;
-  --panel: #141517;
-  --panel-ink: #f2f1ee;
-  --money: #e3b263;
-  --money-soft: #2a2416;
-  --danger: #e8767a;
+  --navy: #0b1628;
+  --midnight: #07111f;
+
+  --ground: #f8f8f5;
+  --surface: #ffffff;
+  --surface-2: #f1f1ec;
+  --ink: #0b1628;
+  --ink-body: #344054;
+  --ink-soft: #5d6779;
+  --line: #e5e7eb;
+  --line-strong: #8a94a6;
+  --accent: #2457e6;
+  --accent-strong: #1b45bd;
+  --accent-ink: #ffffff;
+  --accent-text: #2457e6;
+  --accent-soft: #eaf0fe;
+  --teal: #087f72;
+  --teal-soft: #e3f3f0;
+  --teal-text: #06695e;
+  --gold: #b99256;
+  --gold-ink: #80602c;
+  --gold-soft: #f6efe3;
+  --danger: #b42318;
+  --danger-soft: #fdeceb;
+  --warn: #8a5a00;
+  --warn-soft: #fdf3dc;
+
+  /* Names used by the earlier pages, mapped to the same palette. */
+  --mark: var(--accent-text);
+  --mark-soft: var(--accent-soft);
+  --panel: var(--navy);
+  --panel-ink: #f8f8f5;
+  --money: var(--teal);
+  --money-soft: var(--teal-soft);
+}
+
+.on-dark {
+  --ground: var(--navy);
+  --surface: #12203a;
+  --surface-2: #1a2a47;
+  --ink: #f8f8f5;
+  --ink-body: #c8d0dd;
+  --ink-soft: #a4afc0;
+  --line: #24344f;
+  --line-strong: #6b7a93;
+  --accent-text: #9db8ff;
+  --accent-soft: #1a2f5e;
+  --teal: #5fd0c1;
+  --teal-soft: #103a3a;
+  --teal-text: #5fd0c1;
+  --gold-ink: #d9b983;
+  --danger: #ff9d95;
+  background: var(--ground);
+  color: var(--ink-body);
 }
 
 @theme inline {
@@ -50,14 +82,29 @@
   --color-money: var(--money);
   --color-money-soft: var(--money-soft);
   --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-navy: var(--navy);
+  --color-midnight: var(--midnight);
+  --color-body: var(--ink-body);
+  --color-line-strong: var(--line-strong);
+  --color-accent-text: var(--accent-text);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-teal-text: var(--teal-text);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-gold-soft: var(--gold-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
 
-  --font-display: var(--font-bricolage), "Helvetica Neue", Arial, sans-serif;
-  --font-body: var(--font-newsreader), Georgia, "Times New Roman", serif;
-  --font-mono: var(--font-plex-mono), "SF Mono", Menlo, Consolas, monospace;
+  --font-display: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
   /* Full-bleed bands use 100vw, which includes the scrollbar; clip so no sideways scroll appears. */
   overflow-x: clip;
@@ -65,20 +112,22 @@ html {
 
 body {
   background: var(--ground);
-  color: var(--ink);
+  color: var(--ink-body);
   font-family: var(--font-body);
-  font-size: 18px;
-  line-height: 1.55;
+  font-size: 17px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
+  color: var(--ink);
   text-wrap: balance;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
 }
+p, li { text-wrap: pretty; }
 
 button, a, input, select, textarea, label {
   touch-action: manipulation;
@@ -114,84 +163,93 @@ button, a, input, select, textarea, label {
   }
 }
 
-/* Utility classes for recurring type roles */
-@utility eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-@utility measure {
-  max-width: 66ch;
-}
+/* Type roles */
+@utility display-xl { font-size: clamp(2.35rem, 1.3rem + 3.4vw, 3.9rem); font-weight: 700; line-height: 1.04; letter-spacing: -0.035em; }
+@utility display-lg { font-size: clamp(1.95rem, 1.2rem + 2.7vw, 3.2rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; }
+@utility display-md { font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.1rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.024em; }
+@utility lede { font-size: clamp(1.08rem, 1rem + 0.4vw, 1.28rem); line-height: 1.55; color: var(--ink-body); }
+@utility serif-note { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.01em; line-height: 1.2; }
+@utility eyebrow { font-size: 14px; font-weight: 500; color: var(--ink-soft); }
+@utility measure { max-width: 66ch; }
+@utility wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
+@utility section { padding-block: clamp(4rem, 2.5rem + 6vw, 7.5rem); }
 
 @utility btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 48px;
-  padding: 0 1.25rem;
-  border-radius: 4px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background-color 150ms ease, color 150ms ease, transform 100ms ease;
-  border: 1.5px solid transparent;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 48px; padding: 0.7rem 1.35rem; border-radius: 6px; border: 1px solid transparent;
+  font-family: var(--font-body); font-weight: 600; font-size: 16px; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
-
-@utility btn-primary {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-@utility btn-ghost {
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--line);
-}
-
+@utility btn-primary { background: var(--accent); color: var(--accent-ink); }
+@utility btn-ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
 .btn-primary:hover { background: var(--accent-strong); }
-.btn-ghost { color: var(--ink); border-color: var(--line); }
-.btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
-.btn-ghost:hover { background: var(--accent-soft); }
-.btn:active { transform: translateY(1px); }
-.btn:disabled { opacity: 0.6; cursor: progress; transform: none; }
+.btn-ghost:hover { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+
+/* A text link that reads as a link without relying on colour alone. */
+@utility tlink { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.tlink:hover { text-decoration-thickness: 2px; }
 
 @utility field {
-  width: 100%;
-  min-height: 48px;
-  padding: 0.65rem 0.9rem;
-  background: var(--surface);
-  border: 1.5px solid var(--line);
-  border-radius: 4px;
-  font-family: var(--font-body);
-  font-size: 17px;
-  color: var(--ink);
+  width: 100%; min-height: 48px; padding: 0.65rem 0.85rem; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: 6px; font-family: var(--font-body); font-size: 16px; line-height: 1.4;
+}
+.field::placeholder { color: var(--ink-soft); opacity: 1; }
+.field:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 0; }
+.field[aria-invalid="true"] { border-color: var(--danger); }
+select.field { appearance: none; padding-right: 2.4rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235d6779' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.8rem center; }
+
+/* Sections settle into place once, where the browser supports it. Content is never hidden without it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .settle { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  }
+}
+@keyframes settle { from { opacity: 0.35; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* Record tables. On a phone each row becomes a card and each cell shows its column name. */
+.stack { min-width: var(--min); }
+@media (max-width: 639px) {
+  .stack { display: block; min-width: 0; }
+  .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stack tbody { display: block; }
+  .stack tbody tr { display: block; padding: 12px 16px; }
+  .stack tbody td { display: flex; justify-content: flex-end; align-items: baseline; gap: 10px; padding: 3px 0; text-align: right; white-space: normal; overflow-wrap: anywhere; }
+  .stack tbody td:first-child, .stack tbody td[colspan] { display: block; text-align: left; padding-bottom: 6px; }
+  .stack tbody td:empty { display: none; }
+  .stack tbody td:not(:first-child):not([colspan])::before { margin-right: auto; }
+  .stack tbody td:not(:first-child):not([colspan])::before { color: var(--ink-soft); text-align: left; flex-shrink: 0; overflow-wrap: normal; }
+  .stack tbody td:nth-child(2)::before { content: var(--h2); }
+  .stack tbody td:nth-child(3)::before { content: var(--h3); }
+  .stack tbody td:nth-child(4)::before { content: var(--h4); }
+  .stack tbody td:nth-child(5)::before { content: var(--h5); }
+  .stack tbody td:nth-child(6)::before { content: var(--h6); }
+  .stack tbody td:nth-child(7)::before { content: var(--h7); }
+  .stack tbody td:nth-child(8)::before { content: var(--h8); }
+  .stack tbody td:nth-child(9)::before { content: var(--h9); }
+  .stack tbody td:nth-child(10)::before { content: var(--h10); }
 }
 
-.field:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
-.field[aria-invalid="true"] { border-color: var(--danger); }
+/* While the cookie choice is open it covers the assistant button, so the button waits its turn. */
+body:has([data-consent-bar]) .ask-launcher { visibility: hidden; }
 
 /* Blog article body */
-.prose { font-size: 18.5px; line-height: 1.62; max-width: 68ch; }
+.prose { font-size: 18px; line-height: 1.7; max-width: 68ch; }
 .prose > * + * { margin-top: 1.1em; }
-.prose h2 { font-family: var(--font-display); font-size: 28px; line-height: 1.15; margin-top: 2.2em; letter-spacing: -0.01em; scroll-margin-top: 24px; }
-.prose h3 { font-family: var(--font-display); font-size: 21px; line-height: 1.2; margin-top: 1.8em; scroll-margin-top: 24px; }
+.prose h2 { font-family: var(--font-display); font-size: 28px; line-height: 1.15; margin-top: 2.2em; letter-spacing: -0.01em; scroll-margin-top: 100px; }
+.prose h3 { font-family: var(--font-display); font-size: 21px; line-height: 1.2; margin-top: 1.8em; scroll-margin-top: 100px; }
 .prose p { max-width: none; }
 .prose ul, .prose ol { padding-left: 1.4em; display: flex; flex-direction: column; gap: 0.4em; }
-.prose blockquote { border-left: 3px solid var(--mark); background: var(--mark-soft); padding: 0.9em 1.2em; font-style: italic; }
+.prose blockquote { background: var(--surface-2); padding: 1em 1.3em; border-radius: 6px; font-weight: 500; color: var(--ink); }
 .prose blockquote p { margin: 0; }
-.prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
 .prose strong { font-weight: 600; color: var(--ink); }
 .prose code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2); padding: 0.1em 0.35em; }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
 .prose .tablewrap { overflow-x: auto; }
 .prose table { border-collapse: collapse; width: 100%; font-size: 16px; }
 .prose th, .prose td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
-.prose th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 500; }
+.prose th { font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li::marker { color: var(--ink-soft); }

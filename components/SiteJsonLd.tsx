@@ -1,77 +1,19 @@
 import { site } from "@/lib/site";
-import { trustpilot } from "@/lib/reviews";
+import { getSetting } from "@/server/settings";
 
-/**
- * Site-wide entity markup, rendered once in the root layout.
- * Person (the author and the business are the same entity), WebSite, and the
- * consulting service, so search and answer engines can resolve who is speaking
- * and what is offered. Pages add their own Article / FAQ / Breadcrumb markup.
- */
-export default function SiteJsonLd() {
-  const personId = `${site.url}/about#person`;
-  const data = [
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "@id": personId,
-      name: site.name,
-      url: `${site.url}/about`,
-      image: `${site.url}/swapnil-portrait.jpg`,
-      jobTitle: site.role,
-      description: `${site.role}. ${site.years}, ${site.websites}. ${site.teaches}.`,
-      knowsAbout: [
-        "Work from home business",
-        "Online business from home",
-        "Digital services business",
-        "Digital consulting",
-        "Digital products",
-        "Recurring income",
-        "Sales funnels",
-        "Lead generation",
-        "Website design",
-        "Social media advertising",
-      ],
-      address: { "@type": "PostalAddress", addressLocality: "Mumbai", addressCountry: "IN" },
-      sameAs: [trustpilot.url],
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "@id": `${site.url}/#website`,
-      url: site.url,
-      name: site.domain,
-      description: site.description,
-      inLanguage: "en-IN",
-      publisher: { "@id": personId },
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "ProfessionalService",
-      "@id": `${site.url}/#service`,
-      name: `${site.name} · ${site.role}`,
-      url: site.url,
-      image: `${site.url}/swapnil-portrait.jpg`,
-      description: site.description,
-      areaServed: "IN",
-      availableLanguage: ["en", "hi"],
-      founder: { "@id": personId },
-      address: { "@type": "PostalAddress", addressLocality: "Mumbai", addressCountry: "IN" },
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: trustpilot.score,
-        bestRating: 5,
-        ratingCount: trustpilot.count,
-        url: trustpilot.url,
-      },
-      makesOffer: {
-        "@type": "Offer",
-        name: "Free 30-minute Launch Call",
-        price: 0,
-        priceCurrency: "INR",
-        url: `${site.url}/fit`,
-        description: "Your skill's potential, positioning, market, offer and earning, mapped in 30 minutes. Take the Fit Score first.",
-      },
-    },
-  ];
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
+export const PERSON_ID = `${site.url}/about#person`;
+export const ORG_ID = `${site.url}/#organization`;
+export const JsonLd = ({ data }: { data: object | object[] }) => <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+export const breadcrumbs = (items: [string, string][]) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${site.url}${path}` })) });
+
+/** Who is speaking and who they work for. Only facts shown on the site, and no self-awarded star rating. */
+export default async function SiteJsonLd() {
+  const s = await getSetting("site");
+  const sameAs = [s.linkedin, s.youtube, s.instagram, s.trustpilot].filter((u) => /^https:/.test(u));
+  return <JsonLd data={[
+    { "@context": "https://schema.org", "@type": "Person", "@id": PERSON_ID, name: site.name, url: `${site.url}/about`, image: `${site.url}/swapnil-portrait.jpg`, jobTitle: s.hero_intro, worksFor: { "@id": ORG_ID }, sameAs, address: { "@type": "PostalAddress", addressLocality: "Mumbai", addressCountry: "IN" },
+      knowsAbout: ["Digital business strategy", "Digital transformation for SMEs", "B2B lead generation", "Website conversion", "Marketing automation", "AI sales automation", "CRM implementation", "Marketing analytics"] },
+    { "@context": "https://schema.org", "@type": "Organization", "@id": ORG_ID, name: s.company_legal, url: site.url, founder: { "@id": PERSON_ID }, email: s.contact_email, telephone: s.contact_phone, address: { "@type": "PostalAddress", addressLocality: "Mumbai", addressRegion: "Maharashtra", addressCountry: "IN" }, contactPoint: { "@type": "ContactPoint", contactType: "sales", email: s.contact_email, telephone: s.contact_phone, areaServed: "IN", availableLanguage: ["en", "hi"] } },
+    { "@context": "https://schema.org", "@type": "WebSite", "@id": `${site.url}/#website`, url: site.url, name: site.name, inLanguage: "en-IN", publisher: { "@id": ORG_ID } },
+  ]} />;
 }

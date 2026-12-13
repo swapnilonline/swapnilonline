@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "paths": { "@/*": ["../*"], "server-only": ["../tests/empty.ts"] }, "plugins": [] },
+  "include": ["**/*.ts", "../**/*.ts", "../**/*.tsx"],
+  "exclude": ["../node_modules"]
+}

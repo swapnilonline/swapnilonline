@@ -64,8 +64,8 @@ export default function ReviewCarousel({ items }: { items: Review[] }) {
         </figure>
       </div>
 
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex gap-1.5" role="tablist" aria-label="Choose review">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-x-1.5" role="tablist" aria-label="Choose review">
           {items.map((it, k) => (
             <button
               key={it.name}
