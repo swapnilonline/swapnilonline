@@ -26,6 +26,7 @@ test("drag moves the lead, and losing it needs a reason", async ({ browser, base
 test("a proposal can't reach the client before approval", async ({ browser, baseURL, page }) => {
   const a = await admin(browser, baseURL); await ready(a, leadUrl); await a.getByRole("button", { name: "Write a proposal" }).click(); await a.waitForURL(/\/admin\/proposals\//); await ready(a); proposalUrl = a.url();
   await expect(a.getByRole("button", { name: "Send proposal" })).toHaveCount(0);
+  await expect(a.getByLabel(/^Executive summary/)).toBeVisible(); // .all() does not wait, so make sure the form is there first
   for (const t of await a.locator("main textarea").all()) { const v = await t.inputValue(); if (/\[[A-Z]/.test(v) || !v.trim()) await t.fill("Agreed in the meeting for this test."); }
   if (!(await a.getByLabel(/^Price, row/).count())) await a.getByRole("button", { name: "Add an item" }).click();
   await a.getByLabel(/^Item, row/).last().fill("Digital business consulting"); await a.getByLabel(/^Price, row/).last().fill("25000");
