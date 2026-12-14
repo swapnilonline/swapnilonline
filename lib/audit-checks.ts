@@ -34,12 +34,14 @@ export function checkHtml(html: string, url: string): Check[] {
   add("seo", "canonical", "Preferred address", tags("link").some((l) => /canonical/i.test(attr(l, "rel") ?? "")) ? "good" : "attention", tags("link").some((l) => /canonical/i.test(attr(l, "rel") ?? "")) ? "The page declares its preferred address." : "No preferred address is declared. Duplicate versions may compete.");
 
   const imgs = tags("img"), noAlt = imgs.filter((i) => attr(i, "alt") === null).length;
-  add("accessibility", "alt", "Image descriptions", !imgs.length ? "good" : noAlt === 0 ? "good" : noAlt / imgs.length > 0.3 ? "problem" : "attention", !imgs.length ? "No images in the delivered page." : `${noAlt} of ${imgs.length} images have no description for screen readers.`);
+  add("accessibility", "alt", "Image descriptions", !imgs.length ? "good" : noAlt === 0 ? "good" : noAlt / imgs.length > 0.3 ? "problem" : "attention", !imgs.length ? "No images in the delivered page." : noAlt === 0 ? "Every image has a description or is marked as decorative." : `${noAlt} of ${imgs.length} images have no description for screen readers.`);
   const lang = attr(tags("html")[0] ?? "", "lang");
   add("accessibility", "lang", "Page language", lang ? "good" : "attention", lang ? `Declared as “${lang}”.` : "The page language isn't declared, so screen readers may mispronounce it.");
-  const inputs = tags("input").filter((i) => !/^(hidden|submit|button|image|reset)$/i.test(attr(i, "type") ?? "text"));
+  // Fields inside a <label> are labelled by it. Fields taken out of the tab order are usually spam traps, which people never reach.
+  const field = (i: string) => !/^(hidden|submit|button|image|reset)$/i.test(attr(i, "type") ?? "text") && attr(i, "tabindex") !== "-1";
+  const inputs = tags("input").filter(field), loose = html.replace(/<label\b[^>]*>[\s\S]*?<\/label\s*>/gi, (l) => (textOf(l) ? " " : l)).match(/<input\b[^>]*>/gi)?.filter(field) ?? [];
   const labels = new Set(tags("label").map((l) => attr(l, "for")).filter(Boolean));
-  const unlabelled = inputs.filter((i) => !attr(i, "aria-label") && !attr(i, "aria-labelledby") && !labels.has(attr(i, "id"))).length;
+  const unlabelled = loose.filter((i) => !attr(i, "aria-label") && !attr(i, "aria-labelledby") && !labels.has(attr(i, "id"))).length;
   if (inputs.length) add("accessibility", "labels", "Form labels", unlabelled === 0 ? "good" : "attention", unlabelled === 0 ? "Every form field has a label." : `${unlabelled} of ${inputs.length} form fields have no linked label.`);
 
   const words = text ? text.split(" ").length : 0;

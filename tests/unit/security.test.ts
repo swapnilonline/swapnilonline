@@ -47,6 +47,13 @@ describe("webhook signatures", () => {
   });
 });
 
+describe("form labels in the website audit", () => {
+  const labels = (body: string) => checkHtml(`<html lang="en"><body>${body}</body></html>`, "https://x.example").find((c) => c.id === "labels")!;
+  it("accepts every usual way to label a field, and ignores spam traps", () => {
+    expect(labels('<label><input type="radio" name="a"> Yes</label><label for="e">Email</label><input id="e"><input aria-label="Phone"><input tabindex="-1" name="trap">').status).toBe("good");
+  });
+  it("still reports a field with no label", () => { expect(labels('<label for="e">Email</label><input id="e"><input name="phone"><label><input name="empty"></label>').detail).toMatch(/^2 of 3/); });
+});
 describe("email templates", () => {
   it("falls back when a value is missing", () => expect(fill("Hello {{first_name|there}}", {})).toBe("Hello there"));
   it("stops visitors adding links or markup through their name", () => {
