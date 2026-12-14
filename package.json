@@ -18,7 +18,9 @@
     "live:keys": "tsx --tsconfig scripts/tsconfig.json scripts/live-keys.ts",
     "live:migrate": "tsx --tsconfig scripts/tsconfig.json scripts/db.ts migrate --live",
     "live:owner": "tsx --tsconfig scripts/tsconfig.json scripts/db.ts owner --live",
-    "live:email": "tsx --tsconfig scripts/tsconfig.json scripts/live-email.ts"
+    "live:email": "tsx --tsconfig scripts/tsconfig.json scripts/live-email.ts",
+    "live:calendar": "tsx --tsconfig scripts/tsconfig.json scripts/live-calendar.ts",
+    "live:payments": "tsx --tsconfig scripts/tsconfig.json scripts/live-payments.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

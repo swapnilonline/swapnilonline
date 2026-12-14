@@ -1,4 +1,5 @@
 import "server-only";
+import { GA_ID } from "@/lib/analytics-id";
 
 /**
  * Nothing leaves this application for a real customer unless OUTBOUND_ENABLED=true.
@@ -31,7 +32,7 @@ export function integrationStatus(): IntegrationStatus[] {
     row("ai", "AI provider", "Assistant answers, report wording and proposal drafts", ["AI_PROVIDER", "AI_API_KEY", "AI_MODEL"], "The assistant quotes approved text. Reports and proposals use the standard wording."),
     row("cron", "Scheduled runner", "Sequences, reminders and monthly invoices", ["CRON_SECRET"], "Run jobs by hand from Automation."),
     row("n8n", "n8n or other automation", "Signed event feed for outside workflows", ["EVENTS_WEBHOOK_URL", "EVENTS_WEBHOOK_SECRET"], "No events are sent."),
-    row("analytics", "Google Analytics 4", "Website analytics, after consent", ["NEXT_PUBLIC_GA_ID"], "Only first-party events are stored."),
+    row("analytics", "Google Analytics 4", "Website analytics, after consent", GA_ID ? [] : ["NEXT_PUBLIC_GA_ID"], "Only first-party events are stored."),
   ];
 }
 

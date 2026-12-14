@@ -48,22 +48,29 @@ Only people who agreed to WhatsApp are messaged. A reply of STOP ends it at once
 
 ## Google Calendar and Meet
 
-1. In Google Cloud, turn on the Calendar API and create an OAuth client.
-2. Approve it once for your own account with the calendar scope, and keep the refresh token.
-3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` and `GOOGLE_CALENDAR_ID`.
+Use the Google Workspace account that owns the calendar (contact@swapnilonline.com).
 
-While the Google app is in "Testing", refresh tokens expire after about a week. Publish the app to avoid that.
+1. In Google Cloud, create a project and turn on the **Google Calendar API**.
+2. Set up the consent screen with audience **Internal**. Nothing needs Google's review and the approval doesn't expire. With "External" in "Testing" it stops working after about a week.
+3. Create an OAuth client of type **Desktop app**.
+4. Run `npm run live:calendar`. It asks for the client ID and secret, opens Google's approval page, tests the calendar and copies the settings for Vercel.
+
+It can only see when you're busy and manage events.
 
 Test: block an hour in Google Calendar and check that it disappears from `/book`. Then book a slot and look for the Meet link.
 
 ## Razorpay
 
-1. Start with **test** keys in `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`.
-2. Add a webhook to `https://www.swapnilonline.com/api/webhooks/razorpay` for `payment_link.paid`. Put its secret in `RAZORPAY_WEBHOOK_SECRET`.
-3. Book a paid session and pay with a Razorpay test card. The payment must show as Paid in the admin.
-4. Replace the keys with live ones, then set `PAYMENTS_LIVE=true`.
+The live key is shared with other sites on the same Razorpay account. **Never rotate or delete the Primary secret for this site.** Generate a second one.
 
-A payment counts only when the signed webhook arrives and the amount matches. Two things to do by hand in Razorpay: refunds, and cancelling a payment link after you void an invoice.
+1. In Razorpay, add `https://www.swapnilonline.com` as an additional website and wait for approval.
+2. Under Secrets, use **Generate secret** and name it `swapnilonline`.
+3. Run `npm run live:payments`. It checks the key, gives you the webhook secret for `https://www.swapnilonline.com/api/webhooks/razorpay` (event `payment_link.paid`) and copies the settings for Vercel.
+4. Payments start only with `PAYMENTS_LIVE=true`. Until then, paid bookings arrive as requests.
+
+Use test keys on a local copy only. On the live site anyone could "pay" with a test card.
+
+A payment counts only when the signed webhook arrives and the amount matches. Payments from the other sites are ignored. Two things to do by hand in Razorpay: refunds, and cancelling a payment link after you void an invoice.
 
 ## AI provider
 
@@ -79,7 +86,13 @@ Create a PageSpeed Insights key in Google Cloud, limit it to that one API, and s
 
 ## Analytics
 
-Set `NEXT_PUBLIC_GA_ID` **or** `NEXT_PUBLIC_GTM_ID`. Setting both can count visits twice. They load only after a visitor accepts analytics cookies. No names, emails, phone numbers or form answers are sent. The admin's own charts come from the database and work without Google.
+Google Analytics runs on the live site only. The ID is in `lib/analytics-id.ts`; `NEXT_PUBLIC_GA_ID` replaces it. Nothing loads until a visitor accepts analytics cookies.
+
+Google's script always reports the full address of the page it starts on. So `lib/client/ga.ts` never starts it on pages opened with a private link, such as a booking, proposal or report. Keep **Enhanced measurement off** in the Analytics stream, because it would collect addresses by itself. No names, emails, phone numbers or form answers are sent.
+
+`NEXT_PUBLIC_GTM_ID` loads Tag Manager instead and doesn't have this protection. Don't set it without checking what its tags send.
+
+The admin's own charts come from the database and work without Google.
 
 ## Turnstile
 
