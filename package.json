@@ -17,7 +17,8 @@
     "db:reset": "tsx --tsconfig scripts/tsconfig.json scripts/db.ts reset",
     "live:keys": "tsx --tsconfig scripts/tsconfig.json scripts/live-keys.ts",
     "live:migrate": "tsx --tsconfig scripts/tsconfig.json scripts/db.ts migrate --live",
-    "live:owner": "tsx --tsconfig scripts/tsconfig.json scripts/db.ts owner --live"
+    "live:owner": "tsx --tsconfig scripts/tsconfig.json scripts/db.ts owner --live",
+    "live:email": "tsx --tsconfig scripts/tsconfig.json scripts/live-email.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

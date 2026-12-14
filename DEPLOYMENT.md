@@ -85,6 +85,7 @@ Everything here is meant to run on free plans. Their limits change, so check the
 | Supabase | No automatic backups | Make a copy each week, as described above |
 | Supabase | 500 MB database, 1 GB files | Plenty for thousands of leads. Keep large files in Google Drive |
 | Vercel | Scheduler once a day. Its terms limit the free plan to certain uses | Read the current terms for business websites. If it doesn't fit, the site can move to another Node.js host |
+| ZeptoMail | The first 10,000 emails, until the credit expires | Paid after that. Don't turn on Auto top-up |
 | Resend | A daily and monthly sending allowance | Fine for this volume of follow-up email |
 | AI provider | Usually paid per use | Leave it off. The assistant answers from approved text at no cost |
 | WhatsApp | Meta charges for most templates | Leave it off, and use the free WhatsApp button |
@@ -99,7 +100,8 @@ Check current prices before budgeting. They change.
 | Vercel hosting | Yes | The free plan has limits. Check that its terms allow business use |
 | Supabase database | Yes for the CRM | Free plan |
 | Domain | Yes | Yearly |
-| Resend email | Yes to send email | Has a free allowance |
+| ZeptoMail | Yes to send confirmations and reports, unless Resend does it | First credit free, then paid |
+| Resend email | Yes to send follow-up sequences | Has a free allowance |
 | Razorpay | To take payments | A percentage of each payment, no fixed fee on standard plans |
 | WhatsApp | Optional | Meta charges per message, by type |
 | AI provider | Optional | Pay per use. Set a spending limit with the provider |

@@ -6,14 +6,29 @@ None of these has been tested against the real service yet. The adapters were te
 
 | Service | Without it |
 |---|---|
-| Resend | Messages are saved as "Simulated" |
+| ZeptoMail | Resend sends instead if connected. Otherwise messages are saved as "Simulated" |
+| Resend | Follow-up email is saved as "Simulated" |
 | WhatsApp | Messages are saved as "Simulated" |
 | Google Calendar | Slots come from your booking settings. An invitation file is attached to the email |
 | Razorpay | Local test payment page. In production, paid bookings arrive as requests |
 | PageSpeed | Speed results show "Not assessed" if Google refuses a call without a key |
 | AI provider | The assistant quotes approved text. Reports use standard wording |
 
-## Resend (email)
+## ZeptoMail (confirmations, reports, invoices, sign-in links)
+
+Zoho now calls this product CPaaS, so its pages may use either name.
+
+1. Open an account with Zoho's India region and add `swapnilonline.com` as a domain. Add the DNS records it shows. Keep the existing Google MX and SPF records, or your normal email will stop.
+2. Create an agent (older pages say Mail Agent) and copy its API key. `npm run live:email -- contact@swapnilonline.com "Swapnil Shiwalay"` asks for it, sends you a test, and copies every setting in steps 2 to 5 for Vercel.
+3. Set `EMAIL_FROM` such as `Swapnil Shiwalay <hello@swapnilonline.com>`, `EMAIL_REPLY_TO`, and `LEAD_TO_EMAIL` for new-lead alerts.
+4. On the agent's Webhooks page, set an Authentication Key and put the same value in `ZEPTOMAIL_WEBHOOK_SECRET`. Add a webhook to `https://www.swapnilonline.com/api/webhooks/zeptomail` for delivered, soft bounce, hard bounce and feedback loop.
+5. Set `OUTBOUND_ENABLED=true` and redeploy.
+
+Test: Admin → Email templates → open one → Send a test.
+
+**Limits.** The first credit (10,000 emails) is free and credits expire. After that it is paid, so check the expiry date under Subscription. Until Zoho reviews the account there is a low daily limit. Newsletters and promotional email break its terms. The platform never sends those through ZeptoMail.
+
+## Resend (follow-up sequences)
 
 1. Add `swapnilonline.com` in Resend → Domains, and add the DNS records it shows.
 2. Set `RESEND_API_KEY`, `EMAIL_FROM` such as `Swapnil Shiwalay <hello@swapnilonline.com>`, and `EMAIL_REPLY_TO`.

@@ -1,12 +1,36 @@
 import "server-only";
 import { hmac, safeEqual } from "../crypto";
 import { createHmac } from "node:crypto";
+import { zeptoConfigured, zeptoRequest, zeptoUrl } from "@/lib/zeptomail";
 import { call, outboundEnabled } from "./index";
 
-// ───────────── Resend ─────────────
+// ───────────── Email ─────────────
 export type Attachment = { filename: string; content: Buffer };
-export const resendReady = () => outboundEnabled() && !!process.env.RESEND_API_KEY && !!process.env.EMAIL_FROM;
-export async function resendSend(m: { to: string; subject: string; html: string; text: string; replyTo?: string; headers?: Record<string, string>; attachments?: Attachment[]; idempotencyKey?: string }): Promise<string> {
+type Category = "marketing" | "transactional";
+/** ZeptoMail first for receipts and confirmations. Its terms forbid promotional email, so marketing only ever uses Resend. */
+export function emailProvider(category: Category): "zeptomail" | "resend" | null {
+  if (!outboundEnabled() || !process.env.EMAIL_FROM) return null;
+  if (category === "transactional" && zeptoConfigured()) return "zeptomail";
+  return process.env.RESEND_API_KEY ? "resend" : null;
+}
+type Outgoing = { to: string; subject: string; html: string; text: string; replyTo?: string; headers?: Record<string, string>; attachments?: Attachment[]; idempotencyKey?: string };
+export async function emailSend(category: Category, m: Outgoing): Promise<string> {
+  const p = emailProvider(category);
+  if (!p) throw new Error("No email provider is connected for this kind of message");
+  if (p === "resend") return resendSend(m);
+  const r = await call<{ request_id?: string }>("ZeptoMail", zeptoUrl(), zeptoRequest({ ...m, reference: m.idempotencyKey }));
+  if (!r.request_id) throw new Error("ZeptoMail: the answer had no request number");
+  return r.request_id;
+}
+/** ZeptoMail signs webhooks with the agent's authentication key: `ts=…;s=…;s-algorithm=HmacSHA256`. */
+export function verifyZepto(h: Headers, body: string, secret = process.env.ZEPTOMAIL_WEBHOOK_SECRET): boolean {
+  const parts = Object.fromEntries((h.get("producer-signature") ?? "").split(";").map((x) => { const i = x.indexOf("="); return [x.slice(0, i).trim(), x.slice(i + 1).trim()]; }));
+  if (!secret || !parts.s || parts["s-algorithm"] !== "HmacSHA256" || !(Math.abs(Date.now() - Number(parts.ts)) <= 300_000)) return false;
+  let sent: string;
+  try { sent = decodeURIComponent(parts.s); } catch { return false; }
+  return safeEqual(sent, createHmac("sha256", secret).update(body).digest("base64"));
+}
+async function resendSend(m: Outgoing): Promise<string> {
   const r = await call<{ id: string }>("Resend", "https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json", ...(m.idempotencyKey ? { "Idempotency-Key": m.idempotencyKey } : {}) },

@@ -62,7 +62,8 @@ async function main() {
   if ((await get("/auth/v1/admin/users?per_page=1", anon)).ok) stop("The first key has full access. Never use a secret key there, because browsers can see it.");
   console.log("work");
 
-  const env: Record<string, string> = {
+  const env: Record<string, string | undefined> = {
+    ...old, // keeps the email settings
     DATABASE_URL: url, NEXT_PUBLIC_SUPABASE_URL: site, NEXT_PUBLIC_SUPABASE_ANON_KEY: anon, SUPABASE_SERVICE_ROLE_KEY: service,
     // Kept when they exist: changing APP_SECRET breaks links already sent.
     APP_SECRET: old.APP_SECRET || randomBytes(48).toString("base64url"), CRON_SECRET: old.CRON_SECRET || randomBytes(32).toString("base64url"),

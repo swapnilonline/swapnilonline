@@ -19,8 +19,10 @@ export function integrationStatus(): IntegrationStatus[] {
   return [
     row("database", "PostgreSQL (Supabase)", "Leads, content, customers and everything else", ["DATABASE_URL"], "Embedded database for local development. In production the site shows its built-in content and forms go to email."),
     row("auth", "Supabase Auth", "Admin and client sign-in", ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"], "Local accounts in development. No sign-in in production."),
-    row("email", "Resend", "Reports, confirmations and nurture email", ["RESEND_API_KEY", "EMAIL_FROM"], "Messages are logged as simulated.", true),
-    row("email_events", "Resend webhook", "Delivery, bounce and complaint tracking", ["RESEND_WEBHOOK_SECRET"], "Bounces are not recorded."),
+    row("email", "ZeptoMail", "Reports, confirmations, invoices and sign-in links", ["ZEPTOMAIL_TOKEN", "EMAIL_FROM"], "Resend is used if it's connected. Otherwise messages are logged as simulated.", true),
+    row("email_events", "ZeptoMail webhook", "Bounces and spam complaints", ["ZEPTOMAIL_WEBHOOK_SECRET"], "Bounces are not recorded."),
+    row("marketing_email", "Resend", "Follow-up sequences, which ZeptoMail's terms don't allow", ["RESEND_API_KEY", "EMAIL_FROM"], "Follow-up email is logged as simulated.", true),
+    row("marketing_email_events", "Resend webhook", "Delivery, bounce and complaint tracking", ["RESEND_WEBHOOK_SECRET"], "Bounces are not recorded."),
     row("whatsapp", "WhatsApp Cloud API", "Approved template messages to people who opted in", ["WHATSAPP_TOKEN", "WHATSAPP_PHONE_ID"], "Messages are logged as simulated.", true),
     row("whatsapp_events", "WhatsApp webhook", "Replies, STOP requests and delivery status", ["WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN"], "STOP requests must be entered by hand."),
     row("calendar", "Google Calendar", "Busy times, events and Meet links", ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN"], "Availability comes from your settings. Calendar invites are attached to email."),

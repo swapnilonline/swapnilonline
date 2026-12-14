@@ -1,5 +1,5 @@
 /**
- * Emails every lead and application to LEAD_TO_EMAIL via Resend's REST API.
+ * Emails every lead and application to LEAD_TO_EMAIL via ZeptoMail, or Resend when only that is set.
  * No SDK needed. If RESEND_API_KEY is unset, this is a no-op and the webhook
  * path (lib/webhook.ts) still runs, so either channel can carry leads.
  *
@@ -9,6 +9,7 @@
  *   LEAD_FROM_EMAIL  a verified sender, e.g. leads@swapnilonline.com
  *                    (or onboarding@resend.dev while the domain is unverified)
  */
+import { zeptoConfigured, zeptoRequest, zeptoUrl } from "./zeptomail";
 import type { LeadInput, ApplyInput } from "./validation";
 
 const STAGE_NAMES: Record<string, string> = {
@@ -70,15 +71,15 @@ export function applicationEmail(d: ApplyInput): { subject: string; html: string
 }
 
 export async function sendLeadEmail(msg: { subject: string; html: string; text: string }, replyTo?: string): Promise<{ ok: boolean; skipped?: boolean }> {
-  const key = process.env.RESEND_API_KEY;
+  const key = process.env.RESEND_API_KEY, zepto = zeptoConfigured();
   const to = process.env.LEAD_TO_EMAIL;
-  if (!key || !to) {
-    console.info("[email] RESEND_API_KEY or LEAD_TO_EMAIL unset; lead not emailed");
+  if ((!key && !zepto) || !to) {
+    console.info("[email] no email service or LEAD_TO_EMAIL; lead not emailed");
     return { ok: true, skipped: true };
   }
   const from = process.env.LEAD_FROM_EMAIL || "Swapnil Online <onboarding@resend.dev>";
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = zepto ? await fetch(zeptoUrl(), { ...zeptoRequest({ to, ...msg, replyTo }), signal: AbortSignal.timeout(8000) }) : await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
       body: JSON.stringify({ from, to: [to], subject: msg.subject, html: msg.html, text: msg.text, ...(replyTo ? { reply_to: replyTo } : {}) }),

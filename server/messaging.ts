@@ -6,7 +6,7 @@ import { frequencyDelay } from "@/lib/sequence-rules";
 import { dbEnabled, isLocalDb, one, query } from "./db";
 import { sign } from "./crypto";
 import { hasMarketingConsent, normalise, suppressionOf } from "./consent";
-import { resendReady, resendSend, whatsappReady, whatsappSend, type Attachment } from "./integrations/providers";
+import { emailProvider, emailSend, whatsappReady, whatsappSend, type Attachment } from "./integrations/providers";
 import { logError } from "./log";
 import { readSetting } from "./settings";
 
@@ -75,10 +75,13 @@ export async function sendEmail(m: EmailInput): Promise<SendResult> {
     const until = frequencyDelay(recent.map((r) => new Date(r.created_at)), new Date(), rules);
     if (until) return { status: "deferred", reason: "frequency limit", until };
   }
-  if (!resendReady()) { await log("simulated"); return { status: "simulated" }; }
+  if (!emailProvider(t.category)) {
+    await log("simulated", marketing && emailProvider("transactional") ? { error: "Not sent. ZeptoMail doesn't allow marketing email, and no other service is connected." } : {});
+    return { status: "simulated" };
+  }
   try {
     const url = m.leadId ? unsubscribeUrl(m.leadId) : "";
-    const id = await resendSend({
+    const id = await emailSend(t.category, {
       to, ...out, attachments: m.attachments, idempotencyKey: m.dedupe,
       headers: marketing ? { "List-Unsubscribe": `<${url.replace("/unsubscribe?", "/api/unsubscribe?")}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined,
     });
@@ -89,6 +92,13 @@ export async function sendEmail(m: EmailInput): Promise<SendResult> {
     await logError("email", e, { template: m.key });
     return { status: "failed", reason: e instanceof Error ? e.message : "failed" };
   }
+}
+
+const RANK = ["sent", "delivered", "opened", "failed", "bounced", "complained"];
+/** Delivery news can arrive out of order, so a status only ever moves forward. Returns the addresses we sent that message to. */
+export async function recordDelivery(providerId: string, status: string): Promise<string[]> {
+  await query("update message_logs set status = $2 where provider_id = $1 and status = any($3)", [providerId, status, RANK.slice(0, RANK.indexOf(status))]);
+  return (await query<{ address: string }>("select distinct address from message_logs where provider_id = $1 and channel = 'email'", [providerId])).map((r) => r.address);
 }
 
 /** WhatsApp always needs an opt-in, and only approved templates can start a conversation. */
@@ -124,7 +134,7 @@ export async function sendWhatsapp(m: { key: string; to: string; vars: Vars; lea
 /** Short internal alert to the founder. Goes to LEAD_TO_EMAIL and only when outbound is on. */
 export async function alertFounder(subject: string, lines: string[], href: string) {
   const to = process.env.LEAD_TO_EMAIL;
-  if (!to || !resendReady()) return;
+  if (!to || !emailProvider("transactional")) return;
   const body = `${lines.map((l) => `- ${tidy("x", l)}`).join("\n")}\n\n[Open in the admin](${baseUrl()}${href})`;
-  await resendSend({ to, ...renderEmail(subject, body, {}) }).catch((e) => logError("founder-alert", e));
+  await emailSend("transactional", { to, ...renderEmail(subject, body, {}) }).catch((e) => logError("founder-alert", e));
 }
