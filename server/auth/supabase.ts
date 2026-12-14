@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { baseUrl } from "@/lib/site";
+import { SESSION_COOKIE } from "@/lib/session-cookie";
 import type { AuthAdapter } from "./types";
 
 export const supabaseConfigured = () => !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -14,7 +15,7 @@ const client = cache(async () => {
     cookies: {
       getAll: () => jar.getAll(),
       // Server Components cannot write cookies; proxy.ts refreshes the session instead.
-      setAll: (list) => { try { list.forEach(({ name, value, options }) => jar.set(name, value, options)); } catch {} },
+      setAll: (list) => { try { list.forEach(({ name, value, options }) => jar.set(name, value, { ...options, ...SESSION_COOKIE })); } catch {} },
     },
   });
 });
@@ -67,8 +68,11 @@ export const supabaseAuth: AuthAdapter = {
     const s = await client();
     if (setupToken) {
       const [type, hash] = setupToken.split(":");
-      const { error } = await s.auth.verifyOtp({ type: type === "invite" ? "invite" : "recovery", token_hash: hash });
-      if (error) return false;
+      const { data, error } = await s.auth.verifyOtp({ type: type === "invite" ? "invite" : "recovery", token_hash: hash });
+      if (error || !data.user) return false;
+      // The one-time link has proved who this is. Supabase won't let someone with two-step sign-in change a password before
+      // their code, so the server sets it. The code is still needed to reach anything.
+      return !(await supabaseAdmin().auth.admin.updateUserById(data.user.id, { password })).error;
     }
     const { error } = await s.auth.updateUser({ password });
     return !error;

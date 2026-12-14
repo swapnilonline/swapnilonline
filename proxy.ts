@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { SESSION_COOKIE } from "@/lib/session-cookie";
 
 /**
  * Keeps the Supabase session fresh and sends signed-out visitors to the sign-in page early.
@@ -15,7 +16,7 @@ export async function proxy(request: NextRequest) {
         setAll: (all) => {
           all.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request });
-          all.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          all.forEach(({ name, value, options }) => response.cookies.set(name, value, { ...options, ...SESSION_COOKIE }));
         },
       },
     });

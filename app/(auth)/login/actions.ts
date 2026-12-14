@@ -36,6 +36,9 @@ export async function verify(_: ActionState, f: FormData): Promise<ActionState> 
   if (!(await allow(`mfa:${s.userId}`, new Headers(), 8, 600))) return no("Too many attempts. Please wait 10 minutes.");
   const code = String(f.get("code") ?? "").replace(/\s/g, "");
   if (!/^\d{6}$/.test(code) || !(await a.verifyMfa(code, String(f.get("factor") ?? "") || undefined))) return no("That code isn't right. Codes change every 30 seconds, so try the newest one.");
+  // Opening a password link signs people in without the sign-in form, so this is also recorded here.
+  await markLogin(s.userId);
+  await audit({ id: s.userId, label: s.name || s.email }, "auth.verified", "user", s.userId);
   redirect(home(s.role));
 }
 export async function logout() { await authAdapter()?.signOut(); redirect("/login"); }
