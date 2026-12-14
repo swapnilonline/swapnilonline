@@ -8,35 +8,39 @@ To use settings locally, copy `.env.example` to `.env.local`. Every variable is 
 
 ## Connect Supabase
 
-Do this once for staging and once for production, as two separate Supabase projects.
+The free plan is enough to start. Its limits are in [DEPLOYMENT.md](DEPLOYMENT.md#staying-on-free-plans).
 
-1. Create a project at supabase.com. Choose the Mumbai region (`ap-south-1`).
-2. Put these in `.env.local` for now. They go into the hosting settings later.
-   - `DATABASE_URL`: Connect → Transaction pooler
-   - `DATABASE_CA_CERT`: Database settings → SSL certificate. Without it the connection is encrypted, but the server's identity isn't checked
-   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`: Project settings → API
-   - `APP_SECRET`: run `openssl rand -base64 48`
-   - `NEXT_PUBLIC_SITE_URL`: the address for that site
-3. Create the tables and starting content:
+1. Create a project at supabase.com in the Mumbai region (`ap-south-1`).
+2. In Authentication → Sign In / Providers, turn off "Allow new users to sign up". In URL Configuration, set the Site URL to your website address. In Multi-Factor, check that TOTP is enabled.
+3. In Storage, create a bucket named `platform`. Keep it **private**.
+4. Enter the keys. The command hides what you paste, checks that each one works and saves them to `.env.live`, which Git ignores.
 
    ```bash
-   npm run db:migrate
+   npm run live:keys
+   ```
+
+   It asks for the Transaction pooler connection string and database password (Connect), then the publishable key and the secret key (Project settings → API keys).
+
+5. Create the tables and starting content:
+
+   ```bash
+   npm run live:migrate
    ```
 
    Run this from the computer that has `db/private/drafts.json`. That file holds unconfirmed case studies, portfolio names and your monthly target. Git ignores it because the repository is public, so keep your own backup.
 
-4. In Supabase → Storage, create a bucket named `platform`. Keep it **private**.
-5. In Supabase → Authentication:
-   - Turn off public sign-ups. Accounts are created by invitation only.
-   - Set Site URL to your website address.
-   - Turn on multi-factor authentication with an authenticator app (TOTP).
-6. Create the owner account. It prints a private link where you choose the password.
+6. Add the same settings in Vercel → Settings → Environment Variables → **Production**. `live:keys` leaves them on your clipboard, and Vercel accepts them all in one paste. Redeploy.
+7. Create the owner account. It prints a private link where you choose the password.
 
    ```bash
-   npm run db:owner -- you@example.com "Your Name"
+   npm run live:owner -- you@example.com "Your Name"
    ```
 
-7. Sign in at `/login`. Staff are asked to set up an authenticator app the first time. Keep a second device registered, or you could lock yourself out.
+8. Sign in at `/login`. Staff set up an authenticator app the first time. Add a second device, or you could lock yourself out.
+
+Don't put `DATABASE_URL` in `.env.local`. Your local site would then read and change the live database.
+
+Optional: `DATABASE_CA_CERT` (Database settings → SSL certificate) makes the website check the database server's identity. Without it the connection is still encrypted.
 
 ## First hour in the admin
 

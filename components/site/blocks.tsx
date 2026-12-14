@@ -80,7 +80,7 @@ export function Timeline({ items }: { items: Milestone[] }) {
   );
 }
 
-export function Closing({ title = "Let's Find Your Next Growth Opportunity.", body = "Tell me about your business, your current challenges and where you want to be in the next twelve months.", primary = { href: "/book", label: "Book a Consultation" }, secondary = { href: "/website-audit", label: "Get a Free Digital Audit" } }: { title?: string; body?: string; primary?: { href: string; label: string }; secondary?: { href: string; label: string } }) {
+export function Closing({ title = "Let's Find Your Next Growth Opportunity.", body = "Tell me about your business, your current challenges and where you want to be in the next twelve months.", primary = { href: "/book", label: "Book a Consultation" }, secondary = { href: "/assessment", label: "Check My Business Health" } }: { title?: string; body?: string; primary?: { href: string; label: string }; secondary?: { href: string; label: string } }) {
   return (
     <section className="border-t border-line bg-surface"><div className="wrap section grid items-end gap-10 lg:grid-cols-[1.5fr_1fr]">
       <div><h2 className="display-lg max-w-[16ch]">{title}</h2><p className="lede mt-5 max-w-[52ch]">{body}</p></div>

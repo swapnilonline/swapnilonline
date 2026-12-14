@@ -21,7 +21,7 @@ Two stages are possible. The first needs no new accounts.
 
 1. Finish [SETUP.md](SETUP.md) for the production Supabase project.
 2. Add the production values in Vercel. At least: `DATABASE_URL`, `DATABASE_CA_CERT`, `APP_SECRET`, `NEXT_PUBLIC_SITE_URL`, the three Supabase keys and `CRON_SECRET`.
-3. Run `npm run db:migrate` against production, then create the owner account.
+3. Run `npm run live:migrate`, then `npm run live:owner` to create your account.
 4. Deploy. Open `/api/health`. It should answer `{"ok":true,"database":"ok"}`.
 5. Connect services one at a time from [INTEGRATIONS.md](INTEGRATIONS.md), testing each before the next.
 6. Set `OUTBOUND_ENABLED=true` when email has been tested. Redeploy.
@@ -44,17 +44,17 @@ Variables take effect at the next deployment, not immediately.
 
 `/api/cron/run` sends due messages, drafts monthly invoices, releases unpaid booking slots and expires old proposals. It accepts only requests that carry `CRON_SECRET`.
 
-`vercel.json` runs it once a day at 9:00 am India time, which every Vercel plan allows. That is enough for nurture email and monthly invoices. It is **not** enough for appointment reminders, so use one of these before relying on them:
+`vercel.json` runs it once a day at 9:00 am India time, which every Vercel plan allows. That is enough for nurture email and monthly invoices. It is **not** enough for appointment reminders, so use one of these, both free, before relying on them:
 
-- **Vercel Pro**: change the schedule in `vercel.json` to `*/10 * * * *`.
-- **n8n or another scheduler**: call the address every 10 minutes with the header `Authorization: Bearer <CRON_SECRET>`.
+- **A free outside scheduler**, such as cron-job.org or your own n8n: call the address every 10 minutes with the header `Authorization: Bearer <CRON_SECRET>`.
+- **By hand**: Admin → Automation → Run due jobs now.
 
 A run can overlap another safely. Each job is claimed by one run only.
 
 ## Backups
 
-- Supabase Free has no automatic backups and pauses quiet projects. Use a paid plan for production. Check its current backup retention on the Supabase pricing page.
-- Once a month, keep your own copy somewhere outside Supabase. Use the direct connection address, not the pooler:
+- Supabase's free plan has **no automatic backups**. The copy you make is the only one.
+- Once a week, keep your own copy somewhere outside Supabase. Use the direct connection address, not the pooler:
 
   ```bash
   pg_dump "$DIRECT_DATABASE_URL" --format=custom --no-owner --file=swapnilonline-backup.dump
@@ -75,6 +75,21 @@ A run can overlap another safely. Each job is claimed by one run only.
 - Settings → Errors: problems the code caught, with personal details removed.
 - Automation: failed jobs, with a retry button.
 
+## Staying on free plans
+
+Everything here is meant to run on free plans. Their limits change, so check them now and then.
+
+| Service | Limit that matters | What to do |
+|---|---|---|
+| Supabase | Pauses a project after about a week with little activity | The daily scheduler uses the database. If it still pauses, restore it from the dashboard |
+| Supabase | No automatic backups | Make a copy each week, as described above |
+| Supabase | 500 MB database, 1 GB files | Plenty for thousands of leads. Keep large files in Google Drive |
+| Vercel | Scheduler once a day. Its terms limit the free plan to certain uses | Read the current terms for business websites. If it doesn't fit, the site can move to another Node.js host |
+| Resend | A daily and monthly sending allowance | Fine for this volume of follow-up email |
+| AI provider | Usually paid per use | Leave it off. The assistant answers from approved text at no cost |
+| WhatsApp | Meta charges for most templates | Leave it off, and use the free WhatsApp button |
+| Razorpay | A fee on each payment | Nothing is charged until you are paid |
+
 ## What it costs each month
 
 Check current prices before budgeting. They change.
@@ -82,7 +97,7 @@ Check current prices before budgeting. They change.
 | Item | Needed | Notes |
 |---|---|---|
 | Vercel hosting | Yes | The free plan has limits. Check that its terms allow business use |
-| Supabase database | Yes for the CRM | Free for staging, paid for production |
+| Supabase database | Yes for the CRM | Free plan |
 | Domain | Yes | Yearly |
 | Resend email | Yes to send email | Has a free allowance |
 | Razorpay | To take payments | A percentage of each payment, no fixed fee on standard plans |

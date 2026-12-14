@@ -5,12 +5,17 @@
  *   npm run db:sample:remove   remove every sample record
  *   npm run db:owner -- you@example.com "Your Name"   create the first owner account
  *   npm run db:reset           delete the local database and its uploads
+ *   npm run live:migrate, live:owner   the same two on the live database, using .env.live
  * DATABASE_URL decides which database is used. Without it, everything runs on the local one in .data/.
  */
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-const [cmd, ...args] = process.argv.slice(2);
+const live = process.argv.includes("--live");
+const [cmd, ...args] = process.argv.slice(2).filter((a) => a !== "--live");
+// The live site's settings are in their own file, so ordinary commands can't reach the live database by accident.
+if (live) { if (!existsSync(".env.live")) { console.error("Run npm run live:keys first."); process.exit(1); } process.loadEnvFile(".env.live"); }
+if (live && !["migrate", "owner"].includes(cmd ?? "")) { console.error("Only migrate and owner can run on the live database."); process.exit(1); }
 // Next.js reads .env.local by itself; a plain script has to do it.
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const local = !process.env.DATABASE_URL;

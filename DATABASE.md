@@ -35,7 +35,7 @@ PostgreSQL. The changes live in `supabase/migrations` and run in filename order.
 
 1. Add a new file in `supabase/migrations`, named with a later date than the last.
 2. Run `npm test`. It builds a fresh database from every migration.
-3. Run `npm run db:migrate` against staging, then production.
+3. Run `npm run live:migrate`.
 
 Never edit a migration that has already run. Amounts are whole rupees. Times are stored in UTC, and dates are compared in India time.
 

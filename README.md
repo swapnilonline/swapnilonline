@@ -39,8 +39,9 @@ Open http://localhost:3000. Sign in at `/login` with an account from `db/local/d
 | `npm test` | Rules and database tests |
 | `npm run test:e2e` | Browser tests |
 | `npm run typecheck`, `npm run lint` | Code checks |
-| `npm run db:migrate` | Apply new database changes |
-| `npm run db:owner -- you@example.com "Your Name"` | Create the first owner account |
+| `npm run live:keys` | Enter and check the live site's Supabase keys |
+| `npm run live:migrate` | Apply database changes to the live site |
+| `npm run live:owner -- you@example.com "Your Name"` | Create the first owner account on the live site |
 | `npm run db:sample`, `npm run db:sample:remove` | Add or remove sample records |
 | `npm run db:reset` | Delete the local database. It never touches a remote one |
 

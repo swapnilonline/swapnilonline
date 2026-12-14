@@ -1,3 +1,4 @@
+import { dbEnabled } from "@/server/db";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,7 +32,7 @@ export default async function Home() {
             <p className="text-[16px]"><span className="font-semibold text-ink">Swapnil Shiwalay</span><br />{s.hero_intro}</p>
             <h1 className="display-xl mt-7">{first}{second && <> <span className="block text-accent-text">{second}</span></>}</h1>
             <p className="lede mt-7 max-w-[34rem]">{s.hero_body}</p>
-            <p className="mt-9 flex flex-wrap gap-3"><Link href="/website-audit" className="btn btn-primary">{s.hero_primary}</Link><Link href="/book" className="btn btn-ghost">{s.hero_secondary}</Link></p>
+            <p className="mt-9 flex flex-wrap gap-3"><Link href={dbEnabled() ? "/website-audit" : "/assessment"} className="btn btn-primary">{s.hero_primary}</Link><Link href="/book" className="btn btn-ghost">{s.hero_secondary}</Link></p>
           </div>
         </div>
         <div className="relative aspect-[5/4] w-full overflow-hidden bg-[#08090b] sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-1/2">
