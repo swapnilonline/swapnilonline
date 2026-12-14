@@ -8,6 +8,7 @@
  *   npm run live:migrate, live:owner   the same two on the live database, using .env.live
  * DATABASE_URL decides which database is used. Without it, everything runs on the local one in .data/.
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
@@ -40,9 +41,15 @@ async function main() {
     const [email, name] = args; if (!email?.includes("@") || !name) throw new Error('Usage: npm run db:owner -- you@example.com "Your Name"');
     const e = email.toLowerCase(), { authAdapter } = await import("@/server/auth"), { baseUrl } = await import("@/lib/site"), a = authAdapter();
     if (!a) throw new Error("Set NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY first.");
-    if ((await query("select 1 from users where email = $1", [e])).length) throw new Error("That email already has an account. Use Forgot password on the sign-in page.");
-    const inv = await a.invite(e); await query("insert into users (id, email, full_name, role_id, status) values ($1,$2,$3,'owner','active')", [inv.userId, e, name]);
-    console.log(`Owner created. Open this link to choose a password:\n${baseUrl()}${inv.setupUrl}`);
+    // Run it again for a fresh link: links work once and expire.
+    const known = (await query("select 1 from users where email = $1 and role_id = 'owner' and status = 'active'", [e])).length > 0;
+    if (!known && (await query("select 1 from users where email = $1", [e])).length) throw new Error("That email belongs to an account that isn't an active owner. Change it in Settings, Team.");
+    let path: string | null;
+    if (known) path = (await a.requestReset(e)).setupUrl;
+    else { const inv = await a.invite(e); path = inv.setupUrl; await query("insert into users (id, email, full_name, role_id, status) values ($1,$2,$3,'owner','active')", [inv.userId, e, name]); }
+    if (!path) throw new Error("No link could be made. Try again in a minute.");
+    const link = `${baseUrl()}${path}`, opened = live && process.platform === "darwin" && spawnSync("open", [link]).status === 0;
+    console.log(opened ? `${known ? "New link made" : "Owner created"}. The page to choose a password is open in your browser.` : `${known ? "New link made" : "Owner created"}. Open this link to choose a password:\n${link}`);
   } else if (cmd === "sample" || cmd === "sample:remove") {
     const { addSample, removeSample } = await import("./sample");
     if (cmd === "sample") { if (!local && process.env.ALLOW_SAMPLE_DATA !== "true") throw new Error("Sample data is for local and staging databases. On staging, set ALLOW_SAMPLE_DATA=true for this one command."); await removeSample(); console.log(await addSample()); } else { await removeSample(); console.log("Sample records removed."); }
