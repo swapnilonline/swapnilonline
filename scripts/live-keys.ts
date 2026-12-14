@@ -23,22 +23,33 @@ function ask(label: string, hidden = true): Promise<string> {
 }
 const stop = (m: string): never => { console.error(`\n${m}\nNothing was saved. Run the command again.`); process.exit(1); };
 
+/** Asks until the answer is usable, and says what arrived, because hidden input otherwise looks like nothing happened. */
+async function want(label: string, check: (a: string) => string | undefined) {
+  for (;;) {
+    const a = (await ask(label)).replace(/^["']|["']$/g, ""), wrong = a ? check(a) : "Nothing arrived.";
+    if (!wrong) { console.log(`   Received ${a.length} characters.`); return a; }
+    console.log(`   ${wrong} Please try again.`);
+  }
+}
+/** The connection string without its password, kept outside Git so it needn't be pasted each time. */
+const POOLER = ".data/live-pooler.txt";
+const pooled = (u: string) => /^postgres(ql)?:\/\/postgres\.[a-z0-9]+:.*@[^@]+:6543\//.test(u);
+const isPublic = (k: string) => /^sb_publishable_/.test(k), isSecret = (k: string) => /^sb_secret_/.test(k), isOld = (k: string) => /^ey[\w-]+\./.test(k);
+const keyCheck = (k: string) => (isPublic(k) || isSecret(k) || isOld(k) ? undefined : "That isn't a Supabase key. It starts with sb_publishable_ or sb_secret_.");
+
 async function main() {
-  console.log("What you paste stays hidden and is saved only on this computer.\n");
+  console.log("What you paste stays hidden and is saved only on this computer. Press Enter after each paste.\n");
 
-  let url = await ask("1 of 4. Transaction pooler connection string (Connect, then Direct or Connection string): ");
-  if (!/^postgres(ql)?:\/\//.test(url)) stop("That doesn't start with postgresql://.");
-  const pass = await ask("2 of 4. Database password (Enter if it's already in the string): ");
-  if (pass) url = url.replace(/^(postgres(?:ql)?:\/\/[^:]+):.*@([^@]+)$/, (_, a: string, b: string) => `${a}:${encodeURIComponent(pass)}@${b}`);
-  if (/\[YOUR-PASSWORD\]/i.test(url)) stop("The password is still missing.");
-  const ref = /\/\/postgres\.([a-z0-9]+):/.exec(url)?.[1];
-  if (!ref || !/:6543\//.test(url)) stop("Choose the Transaction pooler string. It contains port 6543.");
-  const site = `https://${ref}.supabase.co`;
+  const known = existsSync(POOLER) ? readFileSync(POOLER, "utf8").trim() : "";
+  let url = pooled(known) ? known : await want("Transaction pooler connection string: ", (u) => (pooled(u) ? undefined : "Choose the Transaction pooler string. It contains port 6543."));
+  const pass = await want("1 of 3. Database password: ", (a) => (isPublic(a) || isSecret(a) ? "That is an API key. This question needs the database password." : undefined));
+  url = url.replace(/^(postgres(?:ql)?:\/\/[^:]+):.*@([^@]+)$/, (_, a: string, b: string) => `${a}:${encodeURIComponent(pass)}@${b}`);
+  const ref = /\/\/postgres\.([a-z0-9]+):/.exec(url)![1], site = `https://${ref}.supabase.co`;
 
-  const anon = await ask("3 of 4. Publishable key, or the older anon key: ");
-  const service = await ask("4 of 4. Secret key, or the older service_role key: ");
-  if (!anon || !service) stop("Both keys are needed.");
-  if (anon === service || /^sb_secret_/.test(anon) || /^sb_publishable_/.test(service)) stop("The two keys are swapped or the same.");
+  // Either order is fine: the new keys say what they are.
+  const k1 = await want("2 of 3. Publishable key (sb_publishable_...): ", keyCheck);
+  const k2 = await want("3 of 3. Secret key (sb_secret_...): ", (k) => keyCheck(k) ?? (k === k1 || (isPublic(k) && isPublic(k1)) || (isSecret(k) && isSecret(k1)) ? `That is another ${isSecret(k1) ? "secret" : "publishable"} key. This needs the ${isSecret(k1) ? "publishable" : "secret"} one.` : undefined));
+  const [anon, service] = isSecret(k1) || isPublic(k2) ? [k2, k1] : [k1, k2];
 
   process.stdout.write("\nChecking the database... ");
   const c = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: 10_000 });
