@@ -5,18 +5,10 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { NavigationMenu as N } from "radix-ui";
 import { ChevronDown, Menu } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/cn";
 import { INDUSTRY_NAV, SOLUTIONS_NAV, TOOLS_NAV } from "@/lib/nav";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-
-export function Wordmark({ className }: { className?: string }) {
-  return (
-    <span className={cn("flex flex-col leading-none", className)}>
-      <span className="font-display text-[20px] font-bold tracking-[-0.03em] text-ink">Swapnil Shiwalay</span>
-      <span className="mt-1 text-[12.5px] text-ink-soft">Digital Business Strategist</span>
-    </span>
-  );
-}
 
 const top = "flex h-11 items-center gap-1 rounded-md px-3 text-[15px] font-medium text-ink no-underline hover:bg-surface-2";
 function Item({ href, label, hint, on }: { href: string; label: string; hint?: string; on: boolean }) {
@@ -39,7 +31,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ground/95 backdrop-blur-sm">
       <div className="wrap flex h-[72px] items-center justify-between gap-6">
-        <Link href="/" className="no-underline"><Wordmark /><span className="sr-only">, home</span></Link>
+        <Link href="/" className="shrink-0 py-2"><Logo className="h-[23px] sm:h-[27px]" /><span className="sr-only">, home</span></Link>
 
         <N.Root aria-label="Primary" className="relative hidden lg:block" delayDuration={120}>
           <N.List className="flex items-center gap-1">

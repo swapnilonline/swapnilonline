@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Award, BarChart3, Building2, CalendarDays, ClipboardList, FileText, Folder, Gauge, Grid2x2, Image as ImageIcon, IndianRupee, Kanban, Layers, Mail, Menu, MessageCircle, PenLine, Quote, Repeat, Search, Settings, Ticket, Users, Zap, Home, ListChecks, File, Receipt, CreditCard } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/lib/cn";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 
@@ -18,7 +19,7 @@ export default function Shell({ groups, title, user, footer, children }: { group
   const [open, setOpen] = useState(false);
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[236px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line bg-surface px-3 py-5 lg:flex"><Link href={groups[0].items[0].href} className="mb-6 px-3 no-underline"><span className="block font-display text-[17px] font-bold text-ink">Swapnil Shiwalay</span><span className="text-[13.5px] text-ink-soft">{title}</span></Link><Nav groups={groups} /><div className="mt-auto px-3 pt-8 text-[14px]">{footer}</div></aside>
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line bg-surface px-3 py-5 lg:flex"><Link href={groups[0].items[0].href} className="mb-6 px-3 no-underline"><Logo className="mb-2 h-[22px]" /><span className="text-[13.5px] text-ink-soft">{title}</span></Link><Nav groups={groups} /><div className="mt-auto px-3 pt-8 text-[14px]">{footer}</div></aside>
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-4 border-b border-line bg-ground/95 px-4 sm:px-7">
           <Dialog open={open} onOpenChange={setOpen}><DialogTrigger className="-ml-2 grid size-11 cursor-pointer place-items-center lg:hidden" aria-label="Open sections"><Menu size={22} /></DialogTrigger><DialogContent title={title} side="left"><Nav groups={groups} onGo={() => setOpen(false)} /><div className="pt-4 text-[14px]">{footer}</div></DialogContent></Dialog>

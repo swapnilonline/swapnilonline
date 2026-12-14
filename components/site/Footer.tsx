@@ -1,3 +1,4 @@
+import { Logo } from "@/components/brand/Logo";
 import Link from "next/link";
 import { INDUSTRY_NAV, SOLUTIONS_NAV, TOOLS_NAV } from "@/lib/nav";
 import { getSetting } from "@/server/settings";
@@ -16,7 +17,7 @@ export default async function Footer() {
     <footer className="on-dark mt-auto">
       <div className="wrap grid gap-14 py-16 lg:grid-cols-[1.25fr_2fr]">
         <div className="flex max-w-md flex-col gap-5">
-          <div><p className="font-display text-[22px] font-bold text-ink">Swapnil Shiwalay</p><p className="mt-1 text-[15px]">{s.hero_intro}</p></div>
+          <div><Logo className="h-8" /><p className="mt-4 text-[15px]"><span className="font-semibold text-ink">Swapnil Shiwalay</span><br />{s.hero_intro}</p></div>
           <p className="serif-note text-[25px] text-ink">Clarity before investment. Strategy before execution.</p>
           <NewsletterForm />
         </div>

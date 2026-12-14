@@ -51,7 +51,9 @@ describe("email templates", () => {
   it("falls back when a value is missing", () => expect(fill("Hello {{first_name|there}}", {})).toBe("Hello there"));
   it("stops visitors adding links or markup through their name", () => {
     const e = renderEmail("Hi {{first_name}}", "Hello {{first_name}}", { first_name: "[Win](http://evil.example) <img src=x>\nBcc: a@b.c" });
-    expect(e.html).not.toMatch(/evil|<img|href="http:/);
+    // Our own logo is the one picture allowed.
+    const html = e.html.replace(/<img src="[^"]*\/logo\.png" alt="SwapnilOnline"[^>]*>/, "");
+    expect(html).not.toMatch(/evil|<img|href="http:/);
     expect(e.subject).not.toMatch(/\n/);
   });
   it("adds unsubscribe only where asked", () => {

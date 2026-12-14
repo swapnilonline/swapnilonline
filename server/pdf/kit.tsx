@@ -1,6 +1,7 @@
 import "server-only";
 import { join } from "node:path";
-import { Document, Font, Link, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { LOGO_BOX, LOGO_COLOURS, LOGO_DOT, LOGO_RING, LOGO_WORD } from "@/lib/logo";
+import { Document, Font, Link, Page, Path, renderToBuffer, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 
 const f = (n: string) => join(process.cwd(), "assets/fonts", n);
 let ready = false;
@@ -15,7 +16,6 @@ function fonts() {
 export const C = { navy: "#0B1628", blue: "#2457E6", teal: "#087F72", gold: "#80602C", body: "#344054", soft: "#5D6779", line: "#E5E7EB", tint: "#F8F8F5" };
 export const st = StyleSheet.create({
   page: { paddingTop: 44, paddingBottom: 60, paddingHorizontal: 48, fontFamily: "Inter", fontSize: 10, lineHeight: 1.5, color: C.body },
-  brand: { fontFamily: "Manrope", fontWeight: 700, fontSize: 12, color: C.navy, lineHeight: 1.2 },
   top: { flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: C.line, paddingBottom: 12, marginBottom: 26 },
   foot: { position: "absolute", left: 48, right: 48, top: 802, height: 14, lineHeight: 1.2, flexDirection: "row", justifyContent: "space-between", fontSize: 8, color: C.soft },
   h1: { fontFamily: "Manrope", fontWeight: 700, fontSize: 25, color: C.navy, lineHeight: 1.15, marginBottom: 8 },
@@ -31,7 +31,7 @@ export function Doc({ title, subject, children }: { title: string; subject: stri
   return (
     <Document title={title} author="Swapnil Shiwalay" subject={subject} language="en-IN">
       <Page size="A4" style={st.page}>
-        <View style={st.top} fixed><View><Text style={st.brand}>Swapnil Shiwalay</Text><Text style={[st.soft, { fontSize: 8.5, marginTop: 4 }]}>Digital Business Strategist & AI Growth Consultant</Text></View><Text style={[st.soft, { fontSize: 8.5 }]}>{subject}</Text></View>
+        <View style={st.top} fixed><View><Svg viewBox={LOGO_BOX} style={{ width: 127, height: 18 }}><Path d={LOGO_WORD} fill={LOGO_COLOURS.word} fillRule="evenodd" /><Path d={LOGO_RING} fill={LOGO_COLOURS.ring} fillRule="evenodd" /><Path d={LOGO_DOT} fill={LOGO_COLOURS.dot} /></Svg><Text style={[st.soft, { fontSize: 8.5, marginTop: 6 }]}>Swapnil Shiwalay, Digital Business Strategist & AI Growth Consultant</Text></View><Text style={[st.soft, { fontSize: 8.5 }]}>{subject}</Text></View>
         <View style={st.foot} fixed><Text>Shiwalay Digital Pvt. Ltd., Mumbai · swapnilonline.com</Text><Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} /></View>
         {children}
       </Page>

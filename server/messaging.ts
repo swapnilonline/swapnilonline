@@ -31,7 +31,7 @@ export function renderEmail(subject: string, body: string, vars: Vars, unsubscri
   const footer = `Swapnil Shiwalay, Shiwalay Digital Pvt. Ltd., Mumbai, India${unsubscribeUrl ? `<br>You're receiving this because you asked to hear from me. <a style="color:#667085" href="${unsubscribeUrl}">Unsubscribe</a>` : ""}`;
   return {
     subject: fill(subject, vars).replace(/[\r\n]+/g, " "),
-    html: `<!doctype html><html lang="en"><body style="margin:0;background:#F8F8F5;padding:24px 12px"><div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #E5E7EB;border-radius:8px;padding:32px 28px;font:16px/1.6 Inter,Helvetica,Arial,sans-serif;color:#344054">${inner}</div><p style="max-width:560px;margin:16px auto 0;font:12px/1.6 Helvetica,Arial,sans-serif;color:#667085">${footer}</p></body></html>`,
+    html: `<!doctype html><html lang="en"><body style="margin:0;background:#F8F8F5;padding:24px 12px"><div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #E5E7EB;border-radius:8px;padding:32px 28px;font:16px/1.6 Inter,Helvetica,Arial,sans-serif;color:#344054"><img src="${baseUrl()}/logo.png" alt="SwapnilOnline" width="169" height="24" style="display:block;border:0;margin:0 0 26px;font:bold 18px Helvetica,Arial,sans-serif;color:#010d3c">${inner}</div><p style="max-width:560px;margin:16px auto 0;font:12px/1.6 Helvetica,Arial,sans-serif;color:#667085">${footer}</p></body></html>`,
     text: md.replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1: $2").replace(/\*\*/g, "") + `\n\n--\nShiwalay Digital Pvt. Ltd., Mumbai${unsubscribeUrl ? `\nUnsubscribe: ${unsubscribeUrl}` : ""}`,
   };
 }

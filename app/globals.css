@@ -10,6 +10,9 @@
 :root {
   --navy: #0b1628;
   --midnight: #07111f;
+  --logo-word: #010d3c;
+  --logo-ring: #003efd;
+  --logo-dot: #02bd40;
 
   --ground: #f8f8f5;
   --surface: #ffffff;
@@ -45,6 +48,9 @@
 }
 
 .on-dark {
+  --logo-word: #ffffff;
+  --logo-ring: #5b86ff;
+  --logo-dot: #2fd367;
   --ground: var(--navy);
   --surface: #12203a;
   --surface-2: #1a2a47;
